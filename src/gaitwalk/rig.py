@@ -91,6 +91,12 @@ def _reach_length(value, name: str, *, allow_zero: bool = False) -> float:
     return length
 
 
+def _unit_displacement(delta: np.ndarray) -> np.ndarray:
+    """Normalize even a nonzero subnormal displacement without underflow."""
+    scaled = delta / float(np.max(np.abs(delta)))
+    return scaled / math.hypot(*scaled)
+
+
 def two_bone_ik(root, target, l1: float, l2: float, bend: str = "forward") -> np.ndarray:
     """Analytic two-bone IK returning the middle joint (knee or elbow).
 
@@ -120,7 +126,7 @@ def two_bone_ik(root, target, l1: float, l2: float, bend: str = "forward") -> np
             or (dist > maximum and dist - maximum > max(4 * math.ulp(maximum), 4 * math.ulp(dist), coordinate_roundoff))):
         raise ValueError("target is outside the two-bone reach interval")
     reach = min(maximum, max(minimum, dist))
-    u = d / dist
+    u = d / dist if dist >= np.finfo(np.float64).tiny else _unit_displacement(d)
 
     if reach == maximum or reach == minimum:
         # The two bend choices coincide at a collinear tangent limit.
@@ -182,29 +188,42 @@ def clamp_reach(root, target, max_len: float, min_len: float = 0.0) -> np.ndarra
     min_len = _reach_length(min_len, "min_len", allow_zero=True)
     if min_len > max_len:
         raise ValueError("min_len must not exceed max_len")
-    root, _, d, dist = _reach_inputs(root, target)
-    if dist > max_len:
-        step = d * (max_len / dist)
-    elif dist < min_len:
-        if dist == 0.0:
-            step = np.array([0.0, -min_len])
-        else:
-            ratio = min_len / dist
-            step = d * ratio if math.isfinite(ratio) else (d / dist) * min_len
+    root, target, d, dist = _reach_inputs(root, target)
+    # Preserve reachable points themselves. Reconstructing root + delta
+    # can erase a small target next to a very distant root.
+    if min_len <= dist <= max_len:
+        return target.copy()
+    radius = max_len if dist > max_len else min_len
+    if radius == 0.0:
+        return root.copy()
+    if dist == 0.0:
+        step = np.array([0.0, -radius])
     else:
-        step = d
+        ratio = radius / dist
+        # Retain the old arithmetic in its well-conditioned domain; if
+        # the ratio under/overflows, normalize first, then scale.
+        if math.isfinite(ratio) and ratio >= np.finfo(np.float64).tiny:
+            with np.errstate(over="ignore", under="ignore", invalid="ignore"):
+                step = d * ratio
+        else:
+            step = _unit_displacement(d) * radius
+        step_length = math.hypot(*step)
+        if (not math.isfinite(step_length) or step_length == 0.0
+                or abs(step_length - radius) > max(1e-12 * radius, 8 * math.ulp(radius))):
+            step = _unit_displacement(d) * radius
     with np.errstate(over="ignore", invalid="ignore"):
         endpoint = root + step
     if not np.all(np.isfinite(endpoint)):
         raise ValueError("projected target is not representable")
-    actual = math.hypot(*(endpoint - root))
+    actual_delta = endpoint - root
+    actual = math.hypot(*actual_delta)
     coordinate_ulp = math.ulp(max(float(np.max(np.abs(root))), float(np.max(np.abs(endpoint)))))
-    def tolerance(limit: float) -> float:
-        return max(8 * math.ulp(limit), 8 * math.ulp(actual),
-                   min(8 * coordinate_ulp, 1e-10 * limit))
-    if (not math.isfinite(actual) or (min_len > 0.0 and actual == 0.0)
-            or (actual < min_len and min_len - actual > tolerance(min_len))
-            or (actual > max_len and actual - max_len > tolerance(max_len))):
+    tolerance = max(8 * math.ulp(radius), 8 * math.ulp(actual),
+                    min(8 * coordinate_ulp, 1e-10 * radius))
+    # Projection onto a positive boundary means that boundary's radius,
+    # not merely any point inside the radial interval (including zero).
+    if (not math.isfinite(actual) or actual == 0.0 or abs(actual - radius) > tolerance
+            or math.hypot(*(actual_delta - step)) > tolerance):
         raise ValueError("projected reach is not representable at this root")
     return endpoint
 

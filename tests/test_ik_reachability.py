@@ -123,3 +123,19 @@ def test_large_coordinate_rounding_cannot_hide_unreachable_or_wrong_bone_lengths
         two_bone_ik(root, target, 0.51 * unit, 0.51 * unit)
     with pytest.raises(ValueError):
         clamp_reach(root, target, 0.51 * unit)
+
+def test_radial_projection_extreme_ratios_and_interior_target_identity():
+    origin = np.zeros(2)
+    target = clamp_reach(origin, [1e308, 0.0], 1e-100)
+    assert math.hypot(*target) == pytest.approx(1e-100, rel=2e-11, abs=0.0)
+    assert target[0] > 0.0 and target[1] == 0.0
+    with pytest.raises(ValueError):
+        clamp_reach([1e100, 0.0], [1.1e100, 0.0], 1e-6)
+    intended = np.array([1.0, 0.0])
+    assert np.array_equal(clamp_reach([1e16, 0.0], intended, 2e16), intended)
+    tiny = np.nextafter(0.0, 1.0)
+    point = clamp_reach(origin, [tiny, tiny], 0.2, 0.1)
+    assert math.hypot(*point) == pytest.approx(0.1, rel=2e-11)
+    assert point[0] == pytest.approx(point[1], rel=2e-11)
+    _assert_lengths(origin, np.array([tiny, tiny]),
+                    two_bone_ik(origin, [tiny, tiny], 0.245, 0.245), 0.245, 0.245)
