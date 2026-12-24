@@ -58,44 +58,155 @@ def smoothstep(a: float, b: float, x):
     return t * t * (3.0 - 2.0 * t)
 
 
+def _reach_inputs(root, target):
+    """Validated finite 2-D displacement, without a fabricated zero direction."""
+    try:
+        if np.iscomplexobj(root) or np.iscomplexobj(target):
+            raise ValueError
+        origin = np.asarray(root, dtype=np.float64)
+        endpoint = np.asarray(target, dtype=np.float64)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("root and target must be finite 2-D points") from exc
+    if origin.shape != (2,) or endpoint.shape != (2,):
+        raise ValueError("root and target must be finite 2-D points")
+    if not np.all(np.isfinite(origin)) or not np.all(np.isfinite(endpoint)):
+        raise ValueError("root and target must be finite 2-D points")
+    with np.errstate(over="ignore", invalid="ignore"):
+        delta = endpoint - origin
+    distance = math.hypot(*delta)
+    if not math.isfinite(distance):
+        raise ValueError("root-to-target distance is not representable")
+    return origin, endpoint, delta, distance
+
+
+def _reach_length(value, name: str, *, allow_zero: bool = False) -> float:
+    try:
+        if np.ndim(value) != 0 or np.iscomplexobj(value):
+            raise ValueError
+        length = float(value)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(f"{name} must be a finite scalar length") from exc
+    if not math.isfinite(length) or length < 0 or (length == 0 and not allow_zero):
+        raise ValueError(f"{name} must be a finite {'nonnegative' if allow_zero else 'positive'} length")
+    return length
+
+
 def two_bone_ik(root, target, l1: float, l2: float, bend: str = "forward") -> np.ndarray:
     """Analytic two-bone IK returning the middle joint (knee or elbow).
 
     ``bend="forward"`` places the joint on the +x side of the root-to-target line (knees);
-    ``bend="back"`` places it on the -x side (elbows). ``target`` must already be reachable.
+    ``bend="back"`` places it on the -x side (elbows). The points and lengths must be
+    finite, lengths positive, and the target reachable. A coincident target has
+    no unique bend direction and is rejected. Use :func:`clamp_reach` if projection
+    into a caller-selected reachable interval is intended.
     """
-    root = np.asarray(root, dtype=np.float64)
-    d = np.asarray(target, dtype=np.float64) - root
-    dist = float(math.hypot(d[0], d[1]))
-    if dist < 1e-9:
-        d, dist = np.array([0.0, -1.0]), 1e-9
+    l1 = _reach_length(l1, "l1")
+    l2 = _reach_length(l2, "l2")
+    root, target, d, dist = _reach_inputs(root, target)
+    if bend not in ("forward", "back"):
+        raise ValueError("bend must be 'forward' or 'back'")
+    if dist == 0.0:
+        raise ValueError("coincident root and target have no bend direction")
+    minimum, maximum = abs(l1 - l2), l1 + l2
+    if not math.isfinite(maximum):
+        raise ValueError("combined bone length is not representable")
+    # Allow only floating-point rounding at the physical limits, never
+    # silently solve for a substantially different endpoint.
+    endpoint_ulp = math.ulp(max(float(np.max(np.abs(root))), float(np.max(np.abs(target)))))
+    # A large world-coordinate ULP must not excuse a sizable fraction of
+    # a small bone. Reject geometry whose necessary precision is absent.
+    coordinate_roundoff = min(4 * endpoint_ulp, 1e-10 * min(l1, l2))
+    if ((dist < minimum and minimum - dist > max(4 * math.ulp(minimum), 4 * math.ulp(dist), coordinate_roundoff))
+            or (dist > maximum and dist - maximum > max(4 * math.ulp(maximum), 4 * math.ulp(dist), coordinate_roundoff))):
+        raise ValueError("target is outside the two-bone reach interval")
+    reach = min(maximum, max(minimum, dist))
     u = d / dist
-    reach = float(np.clip(dist, abs(l1 - l2) + 1e-6, (l1 + l2) * 0.9999))
-    cos_a = (l1 * l1 + reach * reach - l2 * l2) / (2.0 * l1 * reach)
-    ang = math.acos(float(np.clip(cos_a, -1.0, 1.0)))
-    c1 = root + l1 * rot(u, ang)
-    c2 = root + l1 * rot(u, -ang)
 
-    def leftness(c):
-        v = c - root
-        return u[0] * v[1] - u[1] * v[0]
+    if reach == maximum or reach == minimum:
+        # The two bend choices coincide at a collinear tangent limit.
+        sign = -1.0 if reach == minimum and l1 < l2 else 1.0
+        with np.errstate(over="ignore", invalid="ignore"):
+            middle = root + sign * l1 * u
+    else:
+        # Keep the existing arithmetic for ordinary interior targets where
+        # the old artificial reach clipping did not change the solve.
+        cos_a = math.nan
+        if reach == dist and minimum + 1e-6 <= reach <= maximum * 0.9999:
+            numerator = l1 * l1 + reach * reach - l2 * l2
+            denominator = 2.0 * l1 * reach
+            if math.isfinite(numerator) and math.isfinite(denominator) and denominator > 0.0:
+                cos_a = numerator / denominator
+        if not math.isfinite(cos_a) or not -1.0 <= cos_a <= 1.0:
+            # Scaled, factored difference avoids overflow and cancellation
+            # close to the true folded/extended limits.
+            scale = max(l1, l2, reach)
+            a, b, r = l1 / scale, l2 / scale, reach / scale
+            if a == 0.0 or r == 0.0:
+                raise ValueError("bone lengths and reach cannot be resolved at floating-point precision")
+            cos_a = (r + ((l1 - l2) / scale / r) * (a + b)) / (2.0 * a)
+        if not math.isfinite(cos_a) or abs(cos_a) > 1.0 + 64 * math.ulp(1.0):
+            raise ValueError("bone lengths and reach cannot be resolved at floating-point precision")
+        ang = math.acos(float(np.clip(cos_a, -1.0, 1.0)))
+        with np.errstate(over="ignore", invalid="ignore"):
+            c1 = root + l1 * rot(u, ang)
+            c2 = root + l1 * rot(u, -ang)
 
-    # For a limb hanging down (u ~ (0, -1)) the left-hand side of u is +x: forward.
-    fwd, back = (c1, c2) if leftness(c1) >= leftness(c2) else (c2, c1)
-    return fwd if bend == "forward" else back
+        def leftness(c):
+            v = c - root
+            return u[0] * v[1] - u[1] * v[0]
+
+        # For a limb hanging down (u ~ (0, -1)) the left-hand side of u is +x: forward.
+        fwd, back = (c1, c2) if leftness(c1) >= leftness(c2) else (c2, c1)
+        middle = fwd if bend == "forward" else back
+
+    # Refuse numerically unrepresentable geometry rather than returning
+    # a finite but anatomically false middle joint (e.g. a rounded-away bone).
+    if not np.all(np.isfinite(middle)):
+        raise ValueError("IK middle joint is not representable")
+    coordinate_ulp = math.ulp(max(float(np.max(np.abs(root))), float(np.max(np.abs(target))),
+                                 float(np.max(np.abs(middle)))))
+    for actual, required in ((math.hypot(*(middle - root)), l1), (math.hypot(*(target - middle)), l2)):
+        tolerance = max(1e-12 * required, 8 * math.ulp(required), min(8 * coordinate_ulp, 1e-10 * required))
+        if not math.isfinite(actual) or actual == 0.0 or abs(actual - required) > tolerance:
+            raise ValueError("bone lengths cannot be preserved at floating-point precision")
+    return middle
 
 
 def clamp_reach(root, target, max_len: float, min_len: float = 0.0) -> np.ndarray:
-    root = np.asarray(root, dtype=np.float64)
-    d = np.asarray(target, dtype=np.float64) - root
-    dist = float(math.hypot(d[0], d[1]))
+    """Project a finite target into a validated radial interval.
+
+    At a coincident target and positive minimum, choose the downward
+    direction deterministically. Do not divide a unit vector by epsilon.
+    """
+    max_len = _reach_length(max_len, "max_len", allow_zero=True)
+    min_len = _reach_length(min_len, "min_len", allow_zero=True)
+    if min_len > max_len:
+        raise ValueError("min_len must not exceed max_len")
+    root, _, d, dist = _reach_inputs(root, target)
     if dist > max_len:
-        return root + d * (max_len / dist)
-    if dist < min_len:
-        if dist < 1e-9:
-            d, dist = np.array([0.0, -1.0]), 1e-9
-        return root + d * (min_len / dist)
-    return root + d
+        step = d * (max_len / dist)
+    elif dist < min_len:
+        if dist == 0.0:
+            step = np.array([0.0, -min_len])
+        else:
+            ratio = min_len / dist
+            step = d * ratio if math.isfinite(ratio) else (d / dist) * min_len
+    else:
+        step = d
+    with np.errstate(over="ignore", invalid="ignore"):
+        endpoint = root + step
+    if not np.all(np.isfinite(endpoint)):
+        raise ValueError("projected target is not representable")
+    actual = math.hypot(*(endpoint - root))
+    coordinate_ulp = math.ulp(max(float(np.max(np.abs(root))), float(np.max(np.abs(endpoint)))))
+    def tolerance(limit: float) -> float:
+        return max(8 * math.ulp(limit), 8 * math.ulp(actual),
+                   min(8 * coordinate_ulp, 1e-10 * limit))
+    if (not math.isfinite(actual) or (min_len > 0.0 and actual == 0.0)
+            or (actual < min_len and min_len - actual > tolerance(min_len))
+            or (actual > max_len and actual - max_len > tolerance(max_len))):
+        raise ValueError("projected reach is not representable at this root")
+    return endpoint
 
 
 # ------------------------------------------------------------------------------ gait styles

@@ -61,8 +61,8 @@ def test_knee_bends_forward_and_elbow_bends_back():
 
 def test_ik_handles_coincident_target():
     root = np.array([0.0, 0.5])
-    knee = two_bone_ik(root, root, PROP.thigh, PROP.shin)
-    assert np.all(np.isfinite(knee))
+    with pytest.raises(ValueError, match="coincident"):
+        two_bone_ik(root, root, PROP.thigh, PROP.shin)
 
 
 def test_arm_ik_reaches_target_within_limits():
