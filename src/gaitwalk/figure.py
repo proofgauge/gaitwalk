@@ -112,8 +112,8 @@ def draw_leg(cv: Canvas, leg: LegPose, p: Proportions = PROP, value: int = 255,
     draw_foot(cv, leg, p, value, shoe)
 
 
-def draw_foot(cv: Canvas, leg: LegPose, p: Proportions = PROP, value: int = 255,
-              shoe: str = "shoe") -> None:
+def foot_polygons(leg: LegPose, p: Proportions = PROP, shoe: str = "shoe") -> tuple[np.ndarray, np.ndarray]:
+    """The exact sampled shoe and ankle-bridge polygons used by the renderer."""
     ankle, heel, toe = leg.ankle, leg.heel, leg.toe
     th = math.radians(leg.pitch)
     axis = rot(np.array([1.0, 0.0]), th)
@@ -132,10 +132,17 @@ def draw_foot(cv: Canvas, leg: LegPose, p: Proportions = PROP, value: int = 255,
         _catmull_rom(np.vstack([toe_tip, toe_b, (heel_b + toe_b) / 2, heel_b, back]), 6),
         _catmull_rom(np.vstack([back, top_ankle]), 4),
     ])
-    fill_poly(cv, poly, value)
     # ankle bridge so the foot is never detached from the shin
-    fill_capsule(cv, [ankle + up * 0.03, ankle, ankle - up * 0.012], [p.r_ankle, p.r_ankle, 0.02], value)
+    bridge = capsule_polygon([ankle + up * 0.03, ankle, ankle - up * 0.012],
+                             [p.r_ankle, p.r_ankle, 0.02])
+    return poly, bridge
 
+
+
+def draw_foot(cv: Canvas, leg: LegPose, p: Proportions = PROP, value: int = 255,
+              shoe: str = "shoe") -> None:
+    for poly in foot_polygons(leg, p, shoe):
+        fill_poly(cv, poly, value)
 
 def draw_arm(cv: Canvas, arm: ArmPose, p: Proportions = PROP, value: int = 255,
              sleeve: float = 1.0) -> None:

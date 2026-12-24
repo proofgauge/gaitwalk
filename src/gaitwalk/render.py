@@ -35,6 +35,7 @@ class RenderOptions:
     cloak: float = 1.0  # cloak fullness / flutter multiplier
     ss: int | None = None
     seed: int = 7
+    grounded_walk: bool = False  # experimental civilian walking contact path
 
 
 # ------------------------------------------------------------------------------- utilities
@@ -377,6 +378,12 @@ class ClipRenderer:
         elif self.opts.lean is not None:
             pass
         self.style = style
+        self.grounded = None
+        if self.opts.grounded_walk:
+            if pr.slug != "casual-stroll" or pr.motion != "locomotion":
+                raise ValueError("grounded_walk is currently available only for casual-stroll")
+            from gaitwalk.grounded import GroundedWalk
+            self.grounded = GroundedWalk(style, shoe=pr.look.shoe)
         self.crowd = max(1, min(8, self.opts.crowd if self.opts.crowd is not None else pr.crowd))
         self.t = 0.0
         self.figs: list[dict] = []
@@ -406,6 +413,8 @@ class ClipRenderer:
         if pr.motion == "orator":
             return build_orator_pose(t * self.opts.speed + fig["phase"] * 3.0)
         phi = t * self.style.cycle_hz + fig["phase"]
+        if self.grounded is not None:
+            return self.grounded.pose(phi)
         hold = None
         if pr.look.umbrella:
             def hold_near(sh):
