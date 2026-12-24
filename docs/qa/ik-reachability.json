@@ -1,0 +1,457 @@
+{
+  "base": "62f18d8d16705902f0904570af8badd9b902d09a",
+  "tested_source_commit": "151acf63b447d1c4d6fc487501363bcdb3152b79",
+  "tested_source_blobs": [
+    {
+      "path": "src/gaitwalk/rig.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "21a8caee0bb789d59a8fe71e188d9adc27de00b5"
+    },
+    {
+      "path": "tests/test_gaitwalk.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7dc4ad515e66feb8c8ace18a29d510493a53caca"
+    },
+    {
+      "path": "tests/test_ik_reachability.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "001cc1a280108b3961ce35fafbb5f80ad9bc70b4"
+    }
+  ],
+  "scope": "Narrow direct planar IK and radial reach projection; civilian locomotion and visual nonregression only. No military/weapon/audio/other preset execution, no main, no new dependency.",
+  "disposition": "Limited technical candidate passes observed tests; separate review/integration decision required. No claim of gait contact or cloth improvement.",
+  "independent_new_test_functions": [
+    {
+      "test": "test_public_ik_rejects_unreachable_and_invalid_geometry",
+      "pass": true
+    },
+    {
+      "test": "test_reachable_bone_lengths_and_bend_side_dense",
+      "pass": true
+    },
+    {
+      "test": "test_true_reach_limits_not_artificially_shortened",
+      "pass": true
+    },
+    {
+      "test": "test_limiting_joint_position_is_continuous_from_reachable_side",
+      "pass": true
+    },
+    {
+      "test": "test_scaled_finite_lengths_and_small_nonzero_equal_bone_reach",
+      "pass": true
+    },
+    {
+      "test": "test_radial_projection_has_valid_zero_direction_and_validates_bounds",
+      "pass": true
+    },
+    {
+      "test": "test_large_coordinate_rounding_cannot_hide_unreachable_or_wrong_bone_lengths",
+      "pass": true
+    },
+    {
+      "test": "test_radial_projection_extreme_ratios_and_interior_target_identity",
+      "pass": true
+    }
+  ],
+  "records": [
+    {
+      "phase": "valid_input_nonregression",
+      "candidate_blob_sha": {
+        "src/gaitwalk/rig.py": "21a8caee0bb789d59a8fe71e188d9adc27de00b5",
+        "tests/test_gaitwalk.py": "7dc4ad515e66feb8c8ace18a29d510493a53caca"
+      },
+      "civilian_pose_phases_per_style": 720,
+      "pose_comparison": {
+        "casual-stroll": {
+          "exact": true,
+          "max_abs": 0,
+          "array_sha256": "9a8054eedc30a2b4b78a74f93a2003b6f97bdc0d0400b2ff296f9599cc7f4e51"
+        },
+        "cloak-wanderer": {
+          "exact": true,
+          "max_abs": 0,
+          "array_sha256": "6df345198cad3ad237155cd5aa246466bb91311efaf9ca4d4f38b66584ec19a1"
+        },
+        "sprint-dash": {
+          "exact": true,
+          "max_abs": 0,
+          "array_sha256": "4b5795da3d274c3e0e29710cc7ad89735668826f1fbafa2132910c16ec5a1f71"
+        }
+      },
+      "render_still_pixel_exact": {
+        "casual-stroll": true,
+        "cloak-wanderer": true,
+        "sprint-dash": true
+      },
+      "ordinary_random_reachable_cases": 2048,
+      "bit_exact_count": 2048,
+      "max_random_delta": 0
+    },
+    {
+      "phase": "original_existing_test_bodies",
+      "case_count": 23,
+      "passed": 22,
+      "full_suite_not_run": true,
+      "results": [
+        {
+          "test": "test_two_bone_ik_preserves_bone_lengths",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0011
+        },
+        {
+          "test": "test_knee_bends_forward_and_elbow_bends_back",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0001
+        },
+        {
+          "test": "test_ik_handles_coincident_target",
+          "case": "",
+          "pass_test": false,
+          "error": "ValueError: coincident root and target have no bend direction",
+          "seconds": 0
+        },
+        {
+          "test": "test_arm_ik_reaches_target_within_limits",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0002
+        },
+        {
+          "test": "test_leg_bones_keep_length_through_cycle",
+          "case": "walk",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0099
+        },
+        {
+          "test": "test_leg_bones_keep_length_through_cycle",
+          "case": "sprint",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0155
+        },
+        {
+          "test": "test_stance_foot_stays_on_ground",
+          "case": "walk",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0084
+        },
+        {
+          "test": "test_stance_foot_stays_on_ground",
+          "case": "sprint",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0016
+        },
+        {
+          "test": "test_swing_foot_lifts_off_ground",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0045
+        },
+        {
+          "test": "test_heel_strike_and_toe_off_pitch",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0001
+        },
+        {
+          "test": "test_planted_foot_moves_backward_relative_to_hip",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0003
+        },
+        {
+          "test": "test_gait_cycle_is_periodic",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0045
+        },
+        {
+          "test": "test_arms_counter_rotate_against_legs",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0003
+        },
+        {
+          "test": "test_sprint_has_flight_phase_and_walk_does_not",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0169
+        },
+        {
+          "test": "test_style_scaled_changes_tempo_and_lean",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0001
+        },
+        {
+          "test": "test_verlet_chain_keeps_segment_lengths_and_anchor",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0794
+        },
+        {
+          "test": "test_verlet_chain_is_blown_by_wind",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.2362
+        },
+        {
+          "test": "test_render_still_shape_and_content",
+          "case": "casual-stroll",
+          "pass_test": true,
+          "error": null,
+          "seconds": 2.6288
+        },
+        {
+          "test": "test_render_still_shape_and_content",
+          "case": "cloak-wanderer",
+          "pass_test": true,
+          "error": null,
+          "seconds": 1.1381
+        },
+        {
+          "test": "test_render_still_shape_and_content",
+          "case": "sprint-dash",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.2718
+        },
+        {
+          "test": "test_phase_changes_pose",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 3.7853
+        },
+        {
+          "test": "test_crowd_option_changes_frame",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.9196
+        },
+        {
+          "test": "test_render_frames_count",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 1.6551
+        }
+      ]
+    },
+    {
+      "phase": "updated_existing_test_bodies",
+      "case_count": 23,
+      "passed": 23,
+      "full_suite_not_run": true,
+      "results": [
+        {
+          "test": "test_two_bone_ik_preserves_bone_lengths",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0011
+        },
+        {
+          "test": "test_knee_bends_forward_and_elbow_bends_back",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0002
+        },
+        {
+          "test": "test_ik_handles_coincident_target",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0014
+        },
+        {
+          "test": "test_arm_ik_reaches_target_within_limits",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0007
+        },
+        {
+          "test": "test_leg_bones_keep_length_through_cycle",
+          "case": "walk",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0371
+        },
+        {
+          "test": "test_leg_bones_keep_length_through_cycle",
+          "case": "sprint",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0855
+        },
+        {
+          "test": "test_stance_foot_stays_on_ground",
+          "case": "walk",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0063
+        },
+        {
+          "test": "test_stance_foot_stays_on_ground",
+          "case": "sprint",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0096
+        },
+        {
+          "test": "test_swing_foot_lifts_off_ground",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0002
+        },
+        {
+          "test": "test_heel_strike_and_toe_off_pitch",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0001
+        },
+        {
+          "test": "test_planted_foot_moves_backward_relative_to_hip",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0005
+        },
+        {
+          "test": "test_gait_cycle_is_periodic",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0048
+        },
+        {
+          "test": "test_arms_counter_rotate_against_legs",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0016
+        },
+        {
+          "test": "test_sprint_has_flight_phase_and_walk_does_not",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0261
+        },
+        {
+          "test": "test_style_scaled_changes_tempo_and_lean",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0001
+        },
+        {
+          "test": "test_verlet_chain_keeps_segment_lengths_and_anchor",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.1123
+        },
+        {
+          "test": "test_verlet_chain_is_blown_by_wind",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.2239
+        },
+        {
+          "test": "test_render_still_shape_and_content",
+          "case": "casual-stroll",
+          "pass_test": true,
+          "error": null,
+          "seconds": 1.4488
+        },
+        {
+          "test": "test_render_still_shape_and_content",
+          "case": "cloak-wanderer",
+          "pass_test": true,
+          "error": null,
+          "seconds": 1.5272
+        },
+        {
+          "test": "test_render_still_shape_and_content",
+          "case": "sprint-dash",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.5239
+        },
+        {
+          "test": "test_phase_changes_pose",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 2.0337
+        },
+        {
+          "test": "test_crowd_option_changes_frame",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 1.774
+        },
+        {
+          "test": "test_render_frames_count",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 1.3936
+        }
+      ]
+    },
+    {
+      "phase": "actual_four_frame_visual_nonregression",
+      "exact_raw_rgb_hashes": true,
+      "actual_phase": [
+        0.07499999999999485,
+        0.3239999999999936,
+        0.5729999999999928,
+        0.8219999999999921
+      ],
+      "candidate_raw_rgb_sha256": [
+        "1788208b0105d4b0ca129894f8721d09b870a2424589b09644d9564858e88fcf",
+        "a8e60586b8eaa1e87a08d85e2dabafff47a55c7edd1e78d2e99c16f5ba36a99b",
+        "f53fc153de0318d6cae80fece906f85fad2c7df6998f5cf10abcd78fedf8ad23",
+        "4f52b90420df550d2fc4aabd0cc918f21d137ea145941cab963ea2675ad4391e"
+      ]
+    }
+  ],
+  "independent_review": {
+    "commit": "151acf63b447d1c4d6fc487501363bcdb3152b79",
+    "scaled_valid_trials": 1000,
+    "max_relative_bone_length_error": 2.887e-15,
+    "adverse_radial_projection_cases": "pass",
+    "recommendation": "limited technical adoption; parent manages independent final acceptance"
+  },
+  "ci_existing_workflow_in_base_tree": false
+}
