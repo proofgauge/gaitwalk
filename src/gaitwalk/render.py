@@ -379,8 +379,10 @@ class ClipRenderer:
             pass
         self.style = style
         self.grounded = None
+        if type(self.opts.grounded_walk) is not bool:
+            raise ValueError("grounded_walk must be a strict boolean")
         if self.opts.grounded_walk:
-            if pr.slug != "casual-stroll" or pr.motion != "locomotion":
+            if pr != get_preset("casual-stroll"):
                 raise ValueError("grounded_walk is currently available only for casual-stroll")
             from gaitwalk.grounded import GroundedWalk
             self.grounded = GroundedWalk(style, shoe=pr.look.shoe)

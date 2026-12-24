@@ -55,6 +55,11 @@ class ShoeSupport:
 
     def __init__(self, heel_strike: float, toe_off: float, p: Proportions = PROP,
                  shoe: str = "shoe"):
+        if (not all(math.isfinite(v) for v in (heel_strike, toe_off, p.foot_len, p.heel_len, p.ankle_h, p.r_ankle))
+                or not -90.0 < toe_off < 0.0 < heel_strike < 90.0
+                or not p.foot_len > p.heel_len > 0.0 or min(p.ankle_h, p.r_ankle) <= 0.0
+                or shoe != "shoe"):
+            raise ValueError("grounded support requires finite positive canonical walking shoe geometry and pitch")
         a, h, t = foot_points(0.0, 0.0, 0.0, p)
         self.heel, self.toe = h - a, t - a
         z = np.zeros(2)
@@ -86,10 +91,14 @@ class ShoeSupport:
         self.start_integral = self._integral(self.start)
 
     def material_contact(self, theta: float) -> np.ndarray:
+        if not math.isfinite(theta):
+            raise ValueError("support pitch must be finite")
         y = self.hull[:, 0] * math.sin(theta) + self.hull[:, 1] * math.cos(theta)
         return self.hull[int(np.argmin(y))].copy()
 
     def height(self, theta: float) -> float:
+        if not math.isfinite(theta):
+            raise ValueError("support pitch must be finite")
         return float(np.min(self.hull[:, 0] * math.sin(theta) + self.hull[:, 1] * math.cos(theta)))
 
     @staticmethod
@@ -99,7 +108,7 @@ class ShoeSupport:
     def _integral(self, theta: float) -> float:
         # Pitch within the original stance endpoints; clamp only a
         # machine-rounding excess at the closed endpoint.
-        if theta < self.cuts[0] - 1e-12 or theta > self.cuts[-1] + 1e-12:
+        if not math.isfinite(theta) or theta < self.cuts[0] - 1e-12 or theta > self.cuts[-1] + 1e-12:
             raise ValueError("rolling pitch lies outside the stance interval")
         theta = min(self.cuts[-1], max(self.cuts[0], theta))
         i = min(len(self.active) - 1, bisect.bisect_right(self.cuts, theta) - 1)
@@ -109,6 +118,61 @@ class ShoeSupport:
     def roll(self, theta: float) -> float:
         return self._integral(theta) - self.start_integral
 
+
+
+class SupportPitchClock:
+    """One exact-contact time trial: zero angular velocity at hull switches.
+
+    The rigid support polygon and rolling integral do not change. Retain
+    the original times and angles of genuine support switches and phase
+    boundaries; interpolate monotonically between them with zero endpoint
+    speed and acceleration. This may be aesthetically poor; not a new
+    biomechanics law or a softened/floating contact curve.
+    """
+    def __init__(self, style: GaitStyle, shoe: ShoeSupport):
+        s=style
+        switches=[math.degrees(shoe.cuts[i]) for i in range(1,len(shoe.active))
+                  if not np.array_equal(shoe.active[i-1],shoe.active[i])]
+        self.switch_angles=tuple(switches)
+        breaks=[0.,.16*s.duty,.62*s.duty,s.duty,s.duty+.45*(1-s.duty),
+                s.duty+.60*(1-s.duty),1.]
+        def old(u):
+            return float(foot_track(u,s)[1])
+        self.knots=[]
+        self.interior_switch_phases=[]
+        for t0,t1 in zip(breaks[:-1],breaks[1:],strict=True):
+            a,b=old(t0),old(t1)
+            self.knots.append((t0,a))
+            if abs(b-a)<1e-12:continue
+            targets=sorted([v for v in switches if min(a,b)+1e-10<v<max(a,b)-1e-10],reverse=b<a)
+            for v in targets:
+                lo,hi=t0,t1
+                for _ in range(52):
+                    mid=(lo+hi)/2
+                    if (old(mid)<v)==(b>a):lo=mid
+                    else:hi=mid
+                t=(lo+hi)/2
+                self.knots.append((t,v));self.interior_switch_phases.append(t)
+        self.knots.append((1.,old(1.)))
+        self.times=[t for t,a in self.knots]
+        if any(b<=a for a,b in zip(self.times[:-1],self.times[1:],strict=True)):
+            raise ValueError("grounded pitch time knots must remain strictly ordered")
+        self.stance_rate=0.;self.swing_rate=0.;self.max_accel=0.
+        for (t0,a),(t1,b) in zip(self.knots[:-1],self.knots[1:],strict=True):
+            amplitude=abs(math.radians(b-a));span=t1-t0
+            rate=1.875*amplitude/span
+            self.max_accel=max(self.max_accel,10*math.sqrt(3)/3*amplitude/(span*span))
+            if t1<=s.duty+1e-12:self.stance_rate=max(self.stance_rate,rate)
+            else:self.swing_rate=max(self.swing_rate,rate)
+
+    def pitch(self, psi: float) -> float:
+        if not math.isfinite(psi):raise ValueError("grounded pitch phase must be finite")
+        psi=psi%1.
+        i=max(0,min(len(self.knots)-2,bisect.bisect_right(self.times,psi)-1))
+        t0,a=self.knots[i];t1,b=self.knots[i+1]
+        u=(psi-t0)/(t1-t0)
+        w=u**3*(10+u*(-15+6*u))
+        return a+(b-a)*w
 
 class GroundedWalk:
     """One level, civilian walking path. No support-foot position clamp."""
@@ -123,6 +187,7 @@ class GroundedWalk:
             raise ValueError("grounded walking requires a finite civilian double-support walk style")
         self.style, self.p = style, p
         self.shoe = ShoeSupport(style.heel_strike_deg, style.toe_off_deg, p, shoe)
+        self.pitch_clock = SupportPitchClock(style, self.shoe)
         self.roll_end = self.shoe.roll(self.shoe.end)
         # Keep stride, cadence, duty, and user stance offset. Balance the
         # nominal ankle travel about the body, allowing actual rolling
@@ -145,8 +210,9 @@ class GroundedWalk:
         full = phi + offset
         cycle = math.floor(full)
         psi = full - cycle
-        _, pitch, contact = foot_track(psi, s)
-        theta = math.radians(float(pitch))
+        pitch = self.pitch_clock.pitch(psi)
+        contact = psi < s.duty
+        theta = math.radians(pitch)
         # Equivalent to world anchor at (cycle - offset) * stride.
         # Compute relative to a moving reference using local phase so
         # long cycle indices cannot cancel small anatomical distances.
@@ -219,11 +285,7 @@ class GroundedWalk:
         if dx_bound >= self.max_reach:
             raise ValueError("stride cannot be certified within grounded horizontal leg reach")
         radius = float(np.max(np.linalg.norm(h, axis=1)))
-        heel, toe, cruise = map(math.radians, (s.heel_strike_deg, s.toe_off_deg, 4.0))
-        # Original pitch uses smoothstep (max derivative 1.5) and a
-        # toe-off exponent 1.3 with unit-interval magnitude <=1.
-        stance_rate = max(1.5*abs(heel)/(.16*s.duty), 1.3*1.5*abs(toe)/(.38*s.duty))
-        swing_rate = 1.5*(abs(cruise-toe)/.45 + abs(heel-cruise)/.40)/(1.0-s.duty)
+        stance_rate,swing_rate=self.pitch_clock.stance_rate,self.pitch_clock.swing_rate
         x_rate = max(s.stride + radius*stance_rate, s.stride + 1.5*A/(1.0-s.duty))
         y_rate = radius*max(stance_rate, swing_rate) + math.pi*(s.clearance+s.knee_lift)/(1.0-s.duty)
         upper_rate = y_rate + dx_bound / math.sqrt(self.max_reach**2 - dx_bound**2) * x_rate

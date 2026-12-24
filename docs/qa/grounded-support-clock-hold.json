@@ -1,0 +1,264 @@
+{
+  "base": "fd9aa2590b0fbc5077c1065cb6bf47db0b71def8",
+  "scope": "One time-reparameterization-only candidate on existing civilian rigid polygon support; shape/contact unchanged, fail-closed guards separate; no main/default adoption.",
+  "disposition": "HOLD. Exact internal height velocity jump reduced to numerical scale but angular acceleration worsens ~85x.",
+  "records": [
+    {
+      "phase": "support_switch_time_reparameterization",
+      "original_actual_switch_angles": [
+        -40.96216445336338,
+        -20.70414464621859,
+        -9.082974076556097,
+        -4.663227742225572,
+        -3.91454392788979,
+        -1.195654838275083,
+        6.909214056713995
+      ],
+      "number_of_switch_crossings": 14,
+      "stance_crossings": 7,
+      "old_max_velocity_jump": 0.5689798279778779,
+      "retimed_max_velocity_jump": 0.000004702738198858469,
+      "old_pitch_rates": {
+        "max_angular_speed_rad_s": 6.889456685144069,
+        "max_angular_accel_rad_s2": 144.86063947353512
+      },
+      "retimed_pitch_rates": {
+        "max_angular_speed_rad_s": 12.438047562524844,
+        "max_angular_accel_rad_s2": 12251.443738632312
+      },
+      "retimed_exact_max_angular_speed_bound": 12.43809409909543,
+      "retimed_exact_max_angular_accel_bound": 12315.31147044088,
+      "min_clock_knot_interval_s": 0.0024750552166463713,
+      "max_pitch_change_deg": 3.6330351188360823,
+      "height_plan": {
+        "samples": 2048,
+        "horizontal_bound": 0.30752614703445247,
+        "phase_drop_lipschitz_bound": 5.924415571738126,
+        "sampled_required_drop": 0.017757445673766525,
+        "half_sample_margin": 0.0014463906204438784,
+        "constant_drop": 0.019203836294210404,
+        "sampled_lower_margin": 0.33530500717718015
+      },
+      "witnesses": [
+        {
+          "phase": 0.05220711058987432,
+          "pitch_deg": 6.909214056713995,
+          "kind": "stance",
+          "old_vy_left": -0.011763701013300931,
+          "old_vy_right": 0.019924046799901785,
+          "old_velocity_jump": 0.031687747813202716,
+          "old_velocity_jump_eps1e7": 0.03168846004347747,
+          "retimed_vy_left": -2.4980018054066025e-11,
+          "retimed_vy_right": 4.996003610813205e-11,
+          "retimed_velocity_jump": 7.494005416219808e-11,
+          "retimed_velocity_jump_eps1e7": 0
+        },
+        {
+          "phase": 0.41961556128741095,
+          "pitch_deg": -1.195654838275083,
+          "kind": "stance",
+          "old_vy_left": -0.0030331550771034443,
+          "old_vy_right": 0.012006840727912804,
+          "old_velocity_jump": 0.015039995805016249,
+          "old_velocity_jump_eps1e7": 0.015039932549365531,
+          "retimed_vy_left": -6.245004513516506e-12,
+          "retimed_vy_right": 3.434752482434078e-10,
+          "retimed_velocity_jump": 3.497202527569243e-10,
+          "retimed_velocity_jump_eps1e7": 0
+        },
+        {
+          "phase": 0.44203798456810983,
+          "pitch_deg": -3.91454392788979,
+          "kind": "stance",
+          "old_vy_left": 0.016266461827507683,
+          "old_vy_right": 0.29062171890276156,
+          "old_velocity_jump": 0.2743552570752539,
+          "old_velocity_jump_eps1e7": 0.2743526929388507,
+          "retimed_vy_left": 2.435551760271437e-10,
+          "retimed_vy_right": 1.5116033424966702e-7,
+          "retimed_velocity_jump": 1.5091677907363987e-7,
+          "retimed_velocity_jump_eps1e7": 1.5612511283791264e-9
+        },
+        {
+          "phase": 0.44652417456984383,
+          "pitch_deg": -4.663227742225572,
+          "kind": "stance",
+          "old_vy_left": 0.31587817937578366,
+          "old_vy_right": 0.3474264303748864,
+          "old_velocity_jump": 0.031548250999102745,
+          "old_velocity_jump_eps1e7": 0.03154302575386625,
+          "retimed_vy_left": 1.5018611354555844e-7,
+          "retimed_vy_right": 9.161421621328714e-9,
+          "retimed_velocity_jump": 1.4102469192422973e-7,
+          "retimed_velocity_jump_eps1e7": 1.4363510381087963e-9
+        },
+        {
+          "phase": 0.4677834263270437,
+          "pitch_deg": -9.082974076556097,
+          "kind": "stance",
+          "old_vy_left": 0.4590073063887035,
+          "old_vy_right": 0.4927429516535243,
+          "old_velocity_jump": 0.03373564526482076,
+          "old_velocity_jump_eps1e7": 0.03373167245523945,
+          "retimed_vy_left": 8.817946373085306e-9,
+          "retimed_vy_right": 3.4847125185422105e-9,
+          "retimed_velocity_jump": 5.333233854543096e-9,
+          "retimed_velocity_jump_eps1e7": 1.249000902703301e-10
+        },
+        {
+          "phase": 0.5086677599880334,
+          "pitch_deg": -20.70414464621859,
+          "kind": "stance",
+          "old_vy_left": 0.5688075131779491,
+          "old_vy_right": 0.5994751419019506,
+          "old_velocity_jump": 0.030667628724001528,
+          "old_velocity_jump_eps1e7": 0.030668545453194085,
+          "retimed_vy_left": 3.0725422206501207e-9,
+          "retimed_vy_right": 1.174060848541103e-9,
+          "retimed_velocity_jump": 1.8984813721090177e-9,
+          "retimed_velocity_jump_eps1e7": 0
+        },
+        {
+          "phase": 0.5776387635223506,
+          "pitch_deg": -40.96216445336338,
+          "kind": "stance",
+          "old_vy_left": 0.27946734134365325,
+          "old_vy_right": 0.29459035031376146,
+          "old_velocity_jump": 0.01512300897010821,
+          "old_velocity_jump_eps1e7": 0.01512896982691636,
+          "retimed_vy_left": 7.993605777301128e-10,
+          "retimed_vy_right": 8.743006318923109e-10,
+          "retimed_velocity_jump": 7.494005416219807e-11,
+          "retimed_velocity_jump_eps1e7": 2.498001805406602e-10
+        },
+        {
+          "phase": 0.6536185683013842,
+          "pitch_deg": -40.96216445336338,
+          "kind": "swing",
+          "old_vy_left": -0.196648719857917,
+          "old_vy_right": -0.1774812793731151,
+          "old_velocity_jump": 0.0191674404848019,
+          "old_velocity_jump_eps1e7": 0.019173000687100483,
+          "retimed_vy_left": 0.17668115580571353,
+          "retimed_vy_right": 0.1766858585439124,
+          "retimed_velocity_jump": 0.000004702738198858469,
+          "retimed_velocity_jump_eps1e7": 4.703737399580632e-7
+        },
+        {
+          "phase": 0.706174564203023,
+          "pitch_deg": -20.70414464621859,
+          "kind": "swing",
+          "old_vy_left": -0.5014729834010301,
+          "old_vy_right": -0.4588744582437188,
+          "old_velocity_jump": 0.04259852515731127,
+          "old_velocity_jump_eps1e7": 0.04260205700712394,
+          "retimed_vy_left": 0.3312685821904582,
+          "retimed_vy_right": 0.3312693798523947,
+          "retimed_velocity_jump": 7.976619365024362e-7,
+          "retimed_velocity_jump_eps1e7": 8.081035840490358e-8
+        },
+        {
+          "phase": 0.7336925844958342,
+          "pitch_deg": -9.082974076556097,
+          "kind": "swing",
+          "old_vy_left": -0.48532411151130944,
+          "old_vy_right": -0.4302634995290156,
+          "old_velocity_jump": 0.05506061198229384,
+          "old_velocity_jump_eps1e7": 0.05505862378518689,
+          "retimed_vy_left": 0.31896264879316405,
+          "retimed_vy_right": 0.31896092748257,
+          "retimed_velocity_jump": 0.0000017213105940605544,
+          "retimed_velocity_jump_eps1e7": 1.6849022177467532e-7
+        },
+        {
+          "phase": 0.745712981713265,
+          "pitch_deg": -4.663227742225572,
+          "kind": "swing",
+          "old_vy_left": -0.38807458074552326,
+          "old_vy_right": -0.3262744232290782,
+          "old_velocity_jump": 0.061800157516445076,
+          "old_velocity_jump_eps1e7": 0.06179598682765075,
+          "retimed_vy_left": 0.2925743061821251,
+          "retimed_vy_right": 0.29257043832608964,
+          "retimed_velocity_jump": 0.000003867856035455475,
+          "retimed_velocity_jump_eps1e7": 2.809003030179724e-7
+        },
+        {
+          "phase": 0.7479405314082468,
+          "pitch_deg": -3.91454392788979,
+          "kind": "swing",
+          "old_vy_left": -0.31633786339163583,
+          "old_vy_right": 0.2526419645862421,
+          "old_velocity_jump": 0.5689798279778779,
+          "old_velocity_jump_eps1e7": 0.568979516751833,
+          "retimed_vy_left": 0.2863791492072054,
+          "retimed_vy_right": 0.28637751101762143,
+          "retimed_velocity_jump": 0.0000016381895839856497,
+          "retimed_velocity_jump_eps1e7": 2.7478019859472624e-7
+        },
+        {
+          "phase": 0.7568154822672055,
+          "pitch_deg": -1.195654838275083,
+          "kind": "swing",
+          "old_vy_left": 0.21753478394864748,
+          "old_vy_right": 0.26813875542430754,
+          "old_velocity_jump": 0.050603971475660064,
+          "old_velocity_jump_eps1e7": 0.05060793908939765,
+          "retimed_vy_left": 0.25793624396364123,
+          "retimed_vy_right": 0.257932719532894,
+          "retimed_velocity_jump": 0.000003524430747248175,
+          "retimed_velocity_jump_eps1e7": 3.529676551039529e-7
+        },
+        {
+          "phase": 0.8992594275099854,
+          "pitch_deg": 6.909214056713995,
+          "kind": "swing",
+          "old_vy_left": -0.3418689396073038,
+          "old_vy_right": -0.3282732150236556,
+          "old_velocity_jump": 0.013595724583648217,
+          "old_velocity_jump_eps1e7": 0.013596341802424305,
+          "retimed_vy_left": -0.33332018517795436,
+          "retimed_vy_right": -0.33332070985825357,
+          "retimed_velocity_jump": 5.246802992076027e-7,
+          "retimed_velocity_jump_eps1e7": 5.2208237732997986e-8
+        }
+      ]
+    },
+    {
+      "phase": "retimed_exact_contact_and_pose",
+      "n": 720,
+      "stance_samples": 894,
+      "max_stance_y_error": 3.8163916471489756e-17,
+      "max_same_material_horizontal_speed": 1.998401444325282e-10,
+      "max_bone_error": 1.6653345369377348e-16,
+      "pelvis_y_range": 0.029999817229733716,
+      "pelvis_y_accel_max": 1.9185907027471956
+    },
+    {
+      "phase": "fail_closed_guards",
+      "results": [
+        {
+          "case": "truthy string",
+          "rejected": true
+        },
+        {
+          "case": "integer",
+          "rejected": true
+        },
+        {
+          "case": "custom same slug",
+          "rejected": true
+        },
+        {
+          "case": "nan support",
+          "rejected": true
+        },
+        {
+          "case": "negative foot length",
+          "rejected": true
+        }
+      ],
+      "passed": true
+    }
+  ]
+}
