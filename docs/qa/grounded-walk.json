@@ -1,0 +1,787 @@
+{
+  "base": "6fa6a2bcb6b67f4300955a44b130be53ce6cda62",
+  "tested_source_commit": "577c2cbc67a644ad35e7c7bd78e109c07ef89484",
+  "source_blobs": [
+    {
+      "path": "src/gaitwalk/figure.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c5e02e4efe750d5b35bdee190dc6a8fd28ddc760"
+    },
+    {
+      "path": "src/gaitwalk/render.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dfc7d85f384faf7a6781ae5fc1785f2776cfdf93"
+    },
+    {
+      "path": "src/gaitwalk/grounded.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7bdf8418311e0d3d3dd2432b72a08764a4db625f"
+    },
+    {
+      "path": "tests/test_grounded_walk.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b62752e799be75e051aa3edaf941ca7814ad58ab"
+    }
+  ],
+  "scope": "Only opt-in casual-stroll rigid side-view shoe on a level plane, constant-speed translational reference. No change to default rendering/pose, no other opt-in preset, no full dynamical or 3D cloth solution.",
+  "disposition": "Limited opt-in kinematic improvement candidate, numerical/visual evidence; no default integration or claim of human biomechanical/commercial quality.",
+  "failed_pilot_before_constant_height_plan": [
+    {
+      "phase": "sole_support_oracle",
+      "points": 111,
+      "hull": 23,
+      "pitch_intervals": 11,
+      "integral_derivative_max_error": 3.10189651742121e-10,
+      "roll_advance": 0.09149673851334944,
+      "stance_touchdown_ankle_offset": 0.21602940852110306
+    },
+    {
+      "phase": "dense_grounded_comparison",
+      "case": "legacy",
+      "n": 720,
+      "stance_samples": 894,
+      "stature_units": true,
+      "bone_max_error": 1.6653345369377348e-16,
+      "stance_actual_polygon_y_min": -0.0010729166666666665,
+      "stance_actual_polygon_y_max": 0.04244920058221073,
+      "stance_abs_y_max": 0.04244920058221073,
+      "stance_float_gt_001": 464,
+      "stance_penetration_below_001": 290,
+      "stance_same_material_horizontal_contact_speed_max": 0.508289585196553,
+      "stance_contact_speed_p95": 0.467701181501648,
+      "flat_material_heel_world_drift_max": 0.007907722998155009,
+      "swing_actual_y_max": 0.06451441066965584,
+      "rear_swing_actual_y_max": 0.06451441066965584,
+      "pelvis_y_range": 0.029999817229733716,
+      "max_pelvis_drop_vs_legacy": 0,
+      "pelvis_vertical_speed_max": 0.16964152465246052,
+      "pelvis_vertical_accel_max": 1.9185907027471958,
+      "arm_leg_correlation": -0.9325577183616441,
+      "world_ankle_transition_velocity_max_jump": 0.38891807205004564,
+      "events": [
+        {
+          "side": "near",
+          "event": "touchdown",
+          "velocity_left": [
+            0.38801272612409843,
+            -0.026521471893636853
+          ],
+          "velocity_right": [
+            0,
+            4.9810155999807655e-8
+          ],
+          "velocity_jump": 0.3889180720251238
+        },
+        {
+          "side": "near",
+          "event": "toeoff",
+          "velocity_left": [
+            0.5186332302120622,
+            0.3946831509116233
+          ],
+          "velocity_right": [
+            0.5233711633578775,
+            0.38921728495178165
+          ],
+          "velocity_jump": 0.007233512368495051
+        },
+        {
+          "side": "far",
+          "event": "touchdown",
+          "velocity_left": [
+            0.38801272614907845,
+            -0.026521471893636853
+          ],
+          "velocity_right": [
+            0,
+            4.9810155999807655e-8
+          ],
+          "velocity_jump": 0.38891807205004564
+        },
+        {
+          "side": "far",
+          "event": "toeoff",
+          "velocity_left": [
+            0.5186332300621821,
+            0.39468315081170324
+          ],
+          "velocity_right": [
+            0.5233711634078375,
+            0.3892172850517017
+          ],
+          "velocity_jump": 0.007233512348384467
+        }
+      ]
+    },
+    {
+      "phase": "dense_grounded_comparison",
+      "case": "grounded_opt_in",
+      "n": 720,
+      "stance_samples": 894,
+      "stature_units": true,
+      "bone_max_error": 1.6653345369377348e-16,
+      "stance_actual_polygon_y_min": -4.85722573273506e-17,
+      "stance_actual_polygon_y_max": 2.2551405187698492e-17,
+      "stance_abs_y_max": 4.85722573273506e-17,
+      "stance_float_gt_001": 0,
+      "stance_penetration_below_001": 0,
+      "stance_same_material_horizontal_contact_speed_max": 1.998401444325282e-10,
+      "stance_contact_speed_p95": 9.99200722162641e-11,
+      "flat_material_heel_world_drift_max": 3.3306690738754696e-16,
+      "swing_actual_y_max": 0.044999762677288925,
+      "rear_swing_actual_y_max": 0.044999762677288925,
+      "pelvis_y_range": 0.04005400055097608,
+      "max_pelvis_drop_vs_legacy": 0.01776494676056739,
+      "pelvis_vertical_speed_max": 0.5373445411440039,
+      "pelvis_vertical_accel_max": 17.07389312105323,
+      "arm_leg_correlation": -0.9555061129733756,
+      "world_ankle_transition_velocity_max_jump": 0.000010572549776943678,
+      "events": [
+        {
+          "side": "near",
+          "event": "touchdown",
+          "velocity_left": [
+            0.000014078763155289666,
+            -0.00000287079734984097
+          ],
+          "velocity_right": [
+            0.000004001948772369701,
+            3.286745875463737e-7
+          ],
+          "velocity_jump": 0.000010572549776943678
+        },
+        {
+          "side": "near",
+          "event": "toeoff",
+          "velocity_left": [
+            0.000006888789538805896,
+            0.0000037640141004047227
+          ],
+          "velocity_right": [
+            0.000014078638255199396,
+            -0.00000320603543713105
+          ],
+          "velocity_jump": 0.000010013766280492464
+        },
+        {
+          "side": "far",
+          "event": "touchdown",
+          "velocity_left": [
+            0.000014078638255199396,
+            -0.00000287079734984097
+          ],
+          "velocity_right": [
+            0.000004001948772369701,
+            3.286745875463737e-7
+          ],
+          "velocity_jump": 0.00001057243073335076
+        },
+        {
+          "side": "far",
+          "event": "toeoff",
+          "velocity_left": [
+            0.000006888764558787842,
+            0.0000037640141004047227
+          ],
+          "velocity_right": [
+            0.000014078588295163287,
+            -0.00000320603543713105
+          ],
+          "velocity_jump": 0.000010013748344943087
+        }
+      ]
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 0.8,
+      "ok": true,
+      "error": null
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 1.15,
+      "ok": true,
+      "error": null
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 1.5,
+      "ok": true,
+      "error": null
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 2,
+      "ok": false,
+      "error": "grounded support/swing exceeds horizontal leg reach"
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 4,
+      "ok": false,
+      "error": "grounded support/swing exceeds horizontal leg reach"
+    }
+  ],
+  "final_dense_and_reach": [
+    {
+      "phase": "sole_support_oracle",
+      "points": 111,
+      "hull": 23,
+      "pitch_intervals": 11,
+      "integral_derivative_max_error": 3.10189651742121e-10,
+      "roll_advance": 0.09149673851334944,
+      "stance_touchdown_ankle_offset": 0.21602940852110306,
+      "height_plan": {
+        "samples": 2048,
+        "horizontal_bound": 0.30752614703445247,
+        "phase_drop_lipschitz_bound": 5.261043168004583,
+        "sampled_required_drop": 0.017765858670876544,
+        "half_sample_margin": 0.0012844344671886188,
+        "constant_drop": 0.019050293138065163,
+        "sampled_lower_margin": 0.33527024171072917
+      }
+    },
+    {
+      "phase": "dense_grounded_comparison",
+      "case": "legacy",
+      "n": 720,
+      "stance_samples": 894,
+      "stature_units": true,
+      "bone_max_error": 1.6653345369377348e-16,
+      "stance_actual_polygon_y_min": -0.0010729166666666665,
+      "stance_actual_polygon_y_max": 0.04244920058221073,
+      "stance_abs_y_max": 0.04244920058221073,
+      "stance_float_gt_001": 464,
+      "stance_penetration_below_001": 290,
+      "stance_same_material_horizontal_contact_speed_max": 0.508289585196553,
+      "stance_contact_speed_p95": 0.467701181501648,
+      "flat_material_heel_world_drift_max": 0.007907722998155009,
+      "swing_actual_y_max": 0.06451441066965584,
+      "rear_swing_actual_y_max": 0.06451441066965584,
+      "pelvis_y_range": 0.029999817229733716,
+      "max_pelvis_drop_vs_legacy": 0,
+      "pelvis_vertical_speed_max": 0.16964152465246052,
+      "pelvis_vertical_accel_max": 1.9185907027471958,
+      "arm_leg_correlation": -0.9325577183616441,
+      "world_ankle_transition_velocity_max_jump": 0.38891807205004564,
+      "events": [
+        {
+          "side": "near",
+          "event": "touchdown",
+          "velocity_left": [
+            0.38801272612409843,
+            -0.026521471893636853
+          ],
+          "velocity_right": [
+            0,
+            4.9810155999807655e-8
+          ],
+          "velocity_jump": 0.3889180720251238
+        },
+        {
+          "side": "near",
+          "event": "toeoff",
+          "velocity_left": [
+            0.5186332302120622,
+            0.3946831509116233
+          ],
+          "velocity_right": [
+            0.5233711633578775,
+            0.38921728495178165
+          ],
+          "velocity_jump": 0.007233512368495051
+        },
+        {
+          "side": "far",
+          "event": "touchdown",
+          "velocity_left": [
+            0.38801272614907845,
+            -0.026521471893636853
+          ],
+          "velocity_right": [
+            0,
+            4.9810155999807655e-8
+          ],
+          "velocity_jump": 0.38891807205004564
+        },
+        {
+          "side": "far",
+          "event": "toeoff",
+          "velocity_left": [
+            0.5186332300621821,
+            0.39468315081170324
+          ],
+          "velocity_right": [
+            0.5233711634078375,
+            0.3892172850517017
+          ],
+          "velocity_jump": 0.007233512348384467
+        }
+      ]
+    },
+    {
+      "phase": "dense_grounded_comparison",
+      "case": "grounded_opt_in",
+      "n": 720,
+      "stance_samples": 894,
+      "stature_units": true,
+      "bone_max_error": 1.942890293094024e-16,
+      "stance_actual_polygon_y_min": -4.85722573273506e-17,
+      "stance_actual_polygon_y_max": 2.2551405187698492e-17,
+      "stance_abs_y_max": 4.85722573273506e-17,
+      "stance_float_gt_001": 0,
+      "stance_penetration_below_001": 0,
+      "stance_same_material_horizontal_contact_speed_max": 1.998401444325282e-10,
+      "stance_contact_speed_p95": 9.99200722162641e-11,
+      "flat_material_heel_world_drift_max": 3.3306690738754696e-16,
+      "swing_actual_y_max": 0.044999762677288925,
+      "rear_swing_actual_y_max": 0.044999762677288925,
+      "pelvis_y_range": 0.029999817229733716,
+      "max_pelvis_drop_vs_legacy": 0.019050293138065166,
+      "pelvis_vertical_speed_max": 0.16964152465246052,
+      "pelvis_vertical_accel_max": 1.9185907027471958,
+      "arm_leg_correlation": -0.9555061129733756,
+      "world_ankle_transition_velocity_max_jump": 0.000010572549776943678,
+      "events": [
+        {
+          "side": "near",
+          "event": "touchdown",
+          "velocity_left": [
+            0.000014078763155289666,
+            -0.00000287079734984097
+          ],
+          "velocity_right": [
+            0.000004001948772369701,
+            3.286745875463737e-7
+          ],
+          "velocity_jump": 0.000010572549776943678
+        },
+        {
+          "side": "near",
+          "event": "toeoff",
+          "velocity_left": [
+            0.000006888789538805896,
+            0.0000037640141004047227
+          ],
+          "velocity_right": [
+            0.000014078638255199396,
+            -0.00000320603543713105
+          ],
+          "velocity_jump": 0.000010013766280492464
+        },
+        {
+          "side": "far",
+          "event": "touchdown",
+          "velocity_left": [
+            0.000014078638255199396,
+            -0.00000287079734984097
+          ],
+          "velocity_right": [
+            0.000004001948772369701,
+            3.286745875463737e-7
+          ],
+          "velocity_jump": 0.00001057243073335076
+        },
+        {
+          "side": "far",
+          "event": "toeoff",
+          "velocity_left": [
+            0.000006888764558787842,
+            0.0000037640141004047227
+          ],
+          "velocity_right": [
+            0.000014078588295163287,
+            -0.00000320603543713105
+          ],
+          "velocity_jump": 0.000010013748344943087
+        }
+      ]
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 0.8,
+      "ok": true,
+      "error": null
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 1,
+      "ok": true,
+      "error": null
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 1.15,
+      "ok": true,
+      "error": null
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 1.5,
+      "ok": true,
+      "error": null
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 2,
+      "ok": false,
+      "error": "stride cannot be certified within grounded horizontal leg reach"
+    },
+    {
+      "phase": "stride_feasibility",
+      "multiplier": 4,
+      "ok": false,
+      "error": "stride cannot be certified within grounded horizontal leg reach"
+    }
+  ],
+  "independent_whole_leg_and_material_correspondence": [
+    {
+      "phase": "independent_drawn_material_correspondence_and_whole_leg",
+      "samples": 1440,
+      "maximum_actual_rotated_material_polygon_error": 2.9822716984172073e-15,
+      "actual_full_leg_stance_y_min": -4.85722573273506e-17,
+      "actual_full_leg_stance_y_max": 2.2551405187698492e-17,
+      "actual_full_leg_swing_y_min": 0.000002135874361498466,
+      "layout": "original draw_leg fills captured before rasterization; no hidden ground clipping"
+    }
+  ],
+  "default_replay_and_matched_frames": [
+    {
+      "phase": "default_civilian_nonregression",
+      "per_style_phases": 720,
+      "results": {
+        "casual-stroll": {
+          "pose_exact": true,
+          "pixel_exact": true,
+          "pose_max_delta": 0
+        },
+        "cloak-wanderer": {
+          "pose_exact": true,
+          "pixel_exact": true,
+          "pose_max_delta": 0
+        },
+        "sprint-dash": {
+          "pose_exact": true,
+          "pixel_exact": true,
+          "pose_max_delta": 0
+        }
+      },
+      "candidate_blobs": {
+        "figure": "c5e02e4efe750d5b35bdee190dc6a8fd28ddc760",
+        "render": "dfc7d85f384faf7a6781ae5fc1785f2776cfdf93",
+        "grounded": "7bdf8418311e0d3d3dd2432b72a08764a4db625f"
+      },
+      "baseline_ik_blob": "21a8caee0bb789d59a8fe71e188d9adc27de00b5"
+    },
+    {
+      "phase": "final_source_comparison_image_replay",
+      "raw_frames_exact": true,
+      "records": [
+        {
+          "phase": 0.02,
+          "raw_old": "8c32cba40c216fb4ffb192ba8155886b2a5cf7f6daa1b602a90c6d4a177e27b0",
+          "raw_opt": "2763c1c6551e563118cbad7fc4a102d1d6bb5c08d82dc77de284cf53c996ef42"
+        },
+        {
+          "phase": 0.18,
+          "raw_old": "6989abef9d8ed553723d4d8365d88406bf9dfb8a7b1cda8560d1b2ebabb56f9e",
+          "raw_opt": "9bd2036a9063f1d4acaad40ec9932bb8e6fe04a00dae4c8b13e0fefd10a2c21a"
+        },
+        {
+          "phase": 0.61,
+          "raw_old": "d3c51223dbfc821e1cd253f343eb0f0a2f836cea54e69f4cab495adf9bb71f0d",
+          "raw_opt": "a4a3f93738c7e8d1c387ff04f92cefbe9db338ece799b6caf25863aff3d0c551"
+        },
+        {
+          "phase": 0.78,
+          "raw_old": "7a85b59843ab501353ea074cb1f8f4b95305aef454218e150b9735e0bec7166e",
+          "raw_opt": "4d07b08ed42101cf55ea42b3e890b2ce6c05756b09f68db8fc9b2e36c6487b78"
+        }
+      ]
+    },
+    {
+      "phase": "default_cloak_four_frame_raw_exact",
+      "same": true,
+      "hashes": [
+        "1788208b0105d4b0ca129894f8721d09b870a2424589b09644d9564858e88fcf",
+        "a8e60586b8eaa1e87a08d85e2dabafff47a55c7edd1e78d2e99c16f5ba36a99b",
+        "f53fc153de0318d6cae80fece906f85fad2c7df6998f5cf10abcd78fedf8ad23",
+        "4f52b90420df550d2fc4aabd0cc918f21d137ea145941cab963ea2675ad4391e"
+      ]
+    }
+  ],
+  "selected_existing_tests": [
+    {
+      "phase": "selected_existing_tests",
+      "case_count": 23,
+      "passed": 23,
+      "full_suite_not_run": true,
+      "results": [
+        {
+          "test": "test_two_bone_ik_preserves_bone_lengths",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0032
+        },
+        {
+          "test": "test_knee_bends_forward_and_elbow_bends_back",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0002
+        },
+        {
+          "test": "test_ik_handles_coincident_target",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0002
+        },
+        {
+          "test": "test_arm_ik_reaches_target_within_limits",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0043
+        },
+        {
+          "test": "test_leg_bones_keep_length_through_cycle",
+          "case": "walk",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0542
+        },
+        {
+          "test": "test_leg_bones_keep_length_through_cycle",
+          "case": "sprint",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0378
+        },
+        {
+          "test": "test_stance_foot_stays_on_ground",
+          "case": "walk",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0049
+        },
+        {
+          "test": "test_stance_foot_stays_on_ground",
+          "case": "sprint",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0293
+        },
+        {
+          "test": "test_swing_foot_lifts_off_ground",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0003
+        },
+        {
+          "test": "test_heel_strike_and_toe_off_pitch",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0002
+        },
+        {
+          "test": "test_planted_foot_moves_backward_relative_to_hip",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0005
+        },
+        {
+          "test": "test_gait_cycle_is_periodic",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.009
+        },
+        {
+          "test": "test_arms_counter_rotate_against_legs",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0023
+        },
+        {
+          "test": "test_sprint_has_flight_phase_and_walk_does_not",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0206
+        },
+        {
+          "test": "test_style_scaled_changes_tempo_and_lean",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0031
+        },
+        {
+          "test": "test_verlet_chain_keeps_segment_lengths_and_anchor",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.0625
+        },
+        {
+          "test": "test_verlet_chain_is_blown_by_wind",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.1479
+        },
+        {
+          "test": "test_render_still_shape_and_content",
+          "case": "casual-stroll",
+          "pass_test": true,
+          "error": null,
+          "seconds": 1.3366
+        },
+        {
+          "test": "test_render_still_shape_and_content",
+          "case": "cloak-wanderer",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.847
+        },
+        {
+          "test": "test_render_still_shape_and_content",
+          "case": "sprint-dash",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.5199
+        },
+        {
+          "test": "test_phase_changes_pose",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 1.605
+        },
+        {
+          "test": "test_crowd_option_changes_frame",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 1.2265
+        },
+        {
+          "test": "test_render_frames_count",
+          "case": "",
+          "pass_test": true,
+          "error": null,
+          "seconds": 0.9771
+        }
+      ]
+    }
+  ],
+  "new_test_functions": [
+    {
+      "test": "test_opt_in_scope_and_default_pose_retained",
+      "pass": true
+    },
+    {
+      "test": "test_support_integral_derivative_and_complete_actual_shoe_bounds",
+      "pass": true
+    },
+    {
+      "test": "test_same_material_point_has_zero_world_tangential_speed_in_stance",
+      "pass": true
+    },
+    {
+      "test": "test_world_ankle_is_continuous_at_takeoff_and_touchdown",
+      "pass": true
+    },
+    {
+      "test": "test_constant_pelvis_drop_preserves_old_bob_and_relative_upper_body",
+      "pass": true
+    },
+    {
+      "test": "test_periodic_local_pose_and_world_stride",
+      "pass": true
+    },
+    {
+      "test": "test_stride_reach_plan_limits_are_explicit",
+      "pass": true
+    }
+  ],
+  "cpu_observation": [
+    {
+      "phase": "cpu_observation",
+      "setup_seconds": 0.6352175210013229,
+      "legacy_pose_mean_ms": 1.0917011040000943,
+      "opt_pose_mean_ms": 1.3067013129984844,
+      "notes": "single CPU run, renderer not benchmarked"
+    }
+  ],
+  "comparison_image": {
+    "phase": "actual_civilian_comparison",
+    "preset": "casual-stroll",
+    "layout": "left legacy, right grounded; top to bottom phases .02 .18 .61 .78",
+    "frame_size": [
+      640,
+      360
+    ],
+    "sheet_size": [
+      1280,
+      1440
+    ],
+    "records": [
+      {
+        "phase": 0.02,
+        "actual_phase": [
+          0.019999999999997353,
+          0.019999999999997353
+        ],
+        "raw_old": "8c32cba40c216fb4ffb192ba8155886b2a5cf7f6daa1b602a90c6d4a177e27b0",
+        "raw_opt": "2763c1c6551e563118cbad7fc4a102d1d6bb5c08d82dc77de284cf53c996ef42"
+      },
+      {
+        "phase": 0.18,
+        "actual_phase": [
+          0.17999999999999838,
+          0.17999999999999838
+        ],
+        "raw_old": "6989abef9d8ed553723d4d8365d88406bf9dfb8a7b1cda8560d1b2ebabb56f9e",
+        "raw_opt": "9bd2036a9063f1d4acaad40ec9932bb8e6fe04a00dae4c8b13e0fefd10a2c21a"
+      },
+      {
+        "phase": 0.61,
+        "actual_phase": [
+          0.6099999999999999,
+          0.6099999999999999
+        ],
+        "raw_old": "d3c51223dbfc821e1cd253f343eb0f0a2f836cea54e69f4cab495adf9bb71f0d",
+        "raw_opt": "a4a3f93738c7e8d1c387ff04f92cefbe9db338ece799b6caf25863aff3d0c551"
+      },
+      {
+        "phase": 0.78,
+        "actual_phase": [
+          0.7800000000000025,
+          0.7800000000000025
+        ],
+        "raw_old": "7a85b59843ab501353ea074cb1f8f4b95305aef454218e150b9735e0bec7166e",
+        "raw_opt": "4d07b08ed42101cf55ea42b3e890b2ce6c05756b09f68db8fc9b2e36c6487b78"
+      }
+    ],
+    "sha256": "e9a5717eaafc2538e2cd5865f732a4ef75d4e0b315449f1230cbbd348ee3f4d2",
+    "silent": true
+  },
+  "visual_observation": "Near/far leg silhouette and same background/light retain graphic style. Right opt-in avoids the conspicuous raised supporting/rear toe near ground and exaggerated rear extension of left default; passing-phase right knees are somewhat more flexed, modest constant lower pelvis. No actual moving-camera world/real-world human video comparison, force dynamics or fabric quality inferred."
+}
